@@ -1,0 +1,9 @@
+name: Conditions repro
+event:
+  - TwitchFollowEvent
+conditions:
+  - "say condition command ran": true
+steps:
+  - "say REPRO steps ran"
+fail_steps:
+  - "say REPRO fail steps ran"
