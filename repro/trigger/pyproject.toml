@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "endstone-ct-repro"
+version = "0.1.0"
+description = "Fires a fake follow event to reproduce the conditions crash"
+dependencies = ["endstone"]
+
+[project.entry-points."endstone"]
+ct-repro = "endstone_ct_repro:ReproPlugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/endstone_ct_repro"]
