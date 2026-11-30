@@ -1,0 +1,19 @@
+FROM docker.io/nixos/nix:latest
+
+COPY repro/env.nix /build/env.nix
+RUN nix-build /build/env.nix -o /opt/env
+
+# The Bedrock server is a prebuilt binary that expects the usual loader path.
+RUN . /opt/env/etc/endstone-env.sh \
+    && mkdir -p /lib64 \
+    && ln -sf "$ENDSTONE_LOADER" /lib64/ld-linux-x86-64.so.2
+
+COPY pyproject.toml README.md LICENSE /src/
+COPY src /src/src
+COPY repro/trigger /src/repro/trigger
+RUN /opt/env/bin/python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir "endstone==0.11.*" /src /src/repro/trigger
+
+COPY repro/workflows /repro/workflows
+COPY repro/entrypoint.sh /repro/entrypoint.sh
+ENTRYPOINT ["/bin/sh", "/repro/entrypoint.sh"]
